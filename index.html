@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Qee · 个人导航</title>
+  <meta name="description" content="Qee 的常用服务与工具入口。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='white'%3EQ%3C/text%3E%3C/svg%3E">
+  <script>
+    // 在 CSS 之前决定主题，避免刷新时闪白
+    (function () {
+      try {
+        var t = localStorage.getItem("qee-nav-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grid"></span>
+  </div>
+
+  <div id="app" v-cloak>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./" aria-label="回到首页">
+          <span class="brand-mark">{{ site.avatar }}</span>
+          <span class="brand-copy">
+            <span class="brand-name">{{ site.name }}</span>
+            <span class="brand-domain">{{ site.domain }}</span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span class="clock" :title="dateLabel + ' ' + time">
+            <span class="clock-dot" aria-hidden="true"></span>
+            <span class="clock-date">{{ dateLabel }}</span>
+            <span class="clock-time">{{ time }}</span>
+          </span>
+          <button
+            class="icon-btn"
+            type="button"
+            @click="toggleTheme"
+            :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
+            :title="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
+          >
+            <span v-html="icon(theme === 'dark' ? 'sun' : 'moon')"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell" v-if="!routeNotFound">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="pulse" aria-hidden="true"></span>
+            <span>{{ site.eyebrow }}</span>
+            <span class="eyebrow-sep">/</span>
+            <span>{{ site.domain }}</span>
+          </p>
+          <h1>{{ greeting }}，<span class="gradient-text">{{ site.name }}</span>。</h1>
+          <p class="lede">{{ site.tagline }}</p>
+          <p class="hero-meta">
+            <span><strong>{{ totalSites }}</strong> 个入口</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span><strong>{{ groupCount }}</strong> 个分组</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span><strong>{{ shortCount }}</strong> 条短链</span>
+          </p>
+        </div>
+
+        <aside class="hero-panel" aria-label="搜索与短链">
+          <div class="search-box" :class="{ focused: searchFocused }">
+            <span class="search-icon" v-html="icon('search')"></span>
+            <input
+              ref="searchInput"
+              v-model="query"
+              type="search"
+              inputmode="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="搜索站点、工具或标签…"
+              aria-label="搜索站点"
+              @focus="searchFocused = true"
+              @blur="searchFocused = false"
+            >
+            <button
+              v-if="query"
+              type="button"
+              class="search-clear"
+              aria-label="清空搜索"
+              @click="clearSearch"
+            >
+              <span v-html="icon('x')"></span>
+            </button>
+            <kbd v-else class="search-kbd" title="按 / 或 ⌘K 聚焦搜索">/</kbd>
+          </div>
+
+          <div class="panel-foot" v-if="shortcutList.length">
+            <span class="panel-label">SHORTLINKS</span>
+            <div class="chips">
+              <button
+                v-for="s in shortcutList"
+                :key="s.key"
+                type="button"
+                class="chip"
+                :title="'复制短链 ' + shortUrl(s.key)"
+                @click="copyShort(s.key)"
+              >
+                <span class="chip-key">/{{ s.key }}</span>
+                <span class="chip-label">{{ s.label }}</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="groups" aria-live="polite">
+        <article class="group" v-for="group in filteredGroups" :key="group.title">
+          <header class="group-head">
+            <div class="group-title">
+              <span class="group-icon" :class="{ 'group-icon--image': iconInfo(group).isImage }">
+                <img
+                  v-if="iconInfo(group).isImage"
+                  :src="iconInfo(group).src"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                  @error="onIconError(iconInfo(group).src)"
+                >
+                <span v-else v-html="iconInfo(group).html"></span>
+              </span>
+              <div>
+                <h2>{{ group.title }}</h2>
+                <p v-if="group.description">{{ group.description }}</p>
+              </div>
+            </div>
+            <span class="group-count">{{ group.items.length }}</span>
+          </header>
+
+          <div class="cards">
+            <a
+              class="card"
+              v-for="(item, i) in group.items"
+              :key="item.title + item.url"
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :style="{ '--i': i }"
+            >
+              <div class="card-top">
+                <span class="card-icon" :class="{ 'card-icon--image': iconInfo(item).isImage }">
+                  <img
+                    v-if="iconInfo(item).isImage"
+                    :src="iconInfo(item).src"
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    @error="onIconError(iconInfo(item).src)"
+                  >
+                  <span v-else v-html="iconInfo(item).html"></span>
+                </span>
+                <span class="card-arrow" v-html="icon('arrow-up-right')"></span>
+              </div>
+              <div class="card-body">
+                <h3>
+                  <span class="card-title">{{ item.title }}</span>
+                  <span v-if="item.badge" class="badge">{{ item.badge }}</span>
+                </h3>
+                <p v-if="item.desc">{{ item.desc }}</p>
+              </div>
+              <div class="card-meta">
+                <span class="host" :title="item.url">{{ hostOf(item.url) }}</span>
+                <span
+                  v-if="item.short"
+                  class="short-tag"
+                  :title="'短链：' + shortUrl(item.short)"
+                >/{{ item.short }}</span>
+              </div>
+            </a>
+          </div>
+        </article>
+
+        <div class="empty" v-if="filteredGroups.length === 0">
+          <span class="empty-icon" v-html="icon('search')"></span>
+          <h2>没有找到匹配的入口</h2>
+          <p>换一个关键词试试，或者 <button type="button" class="text-btn" @click="clearSearch">清空搜索</button></p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>{{ site.footer }}</span>
+        <span class="footer-hint">内容来自 <code>data.js</code> · 托管于 Cloudflare Pages</span>
+      </footer>
+    </main>
+
+    <main class="notfound" v-else>
+      <p class="notfound-code">404 · NO LINK</p>
+      <h1>这条短链还没接线</h1>
+      <p><code>/{{ routeNotFound }}</code> 不在 <code>data.js</code> 的短链列表里。</p>
+      <a class="notfound-btn" href="./">回到导航</a>
+    </main>
+
+    <transition name="toast">
+      <div class="toast" v-if="toast" role="status">{{ toast }}</div>
+    </transition>
+  </div>
+
+  <noscript>需要启用 JavaScript 才能查看导航页面。</noscript>
+
+  <script src="./vendor/vue.global.prod.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
