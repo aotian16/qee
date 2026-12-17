@@ -83,6 +83,57 @@
           >
             <span v-html="icon(theme === 'dark' ? 'sun' : 'moon')"></span>
           </button>
+          <div class="shortcut-menu" ref="shortcutMenu" v-if="shortcutList.length">
+            <button
+              class="shortcut-btn"
+              :class="{ active: shortcutsOpen }"
+              type="button"
+              :aria-expanded="shortcutsOpen"
+              aria-controls="shortcut-popover"
+              aria-label="展开短链"
+              title="短链"
+              @click="toggleShortcuts"
+            >
+              <span class="view-icon" v-html="icon('link')"></span>
+              <span class="shortcut-btn-text">短链</span>
+              <span class="shortcut-count">{{ shortcutList.length }}</span>
+            </button>
+            <transition name="pop">
+              <div
+                v-if="shortcutsOpen"
+                id="shortcut-popover"
+                class="shortcut-popover"
+                role="dialog"
+                aria-label="快捷短链"
+              >
+                <div class="popover-head">
+                  <span class="panel-label">SHORTLINKS</span>
+                  <button
+                    class="popover-close"
+                    type="button"
+                    aria-label="关闭短链面板"
+                    @click="shortcutsOpen = false"
+                  >
+                    <span v-html="icon('x')"></span>
+                  </button>
+                </div>
+                <div class="chips">
+                  <button
+                    v-for="s in shortcutList"
+                    :key="s.key"
+                    type="button"
+                    class="chip"
+                    :title="'复制短链 ' + shortUrl(s.key)"
+                    @click="copyShort(s.key)"
+                  >
+                    <span class="chip-key">/{{ s.key }}</span>
+                    <span class="chip-label">{{ s.label }}</span>
+                  </button>
+                </div>
+                <p class="popover-hint">点击复制短链 · 共 {{ shortcutList.length }} 条</p>
+              </div>
+            </transition>
+          </div>
         </div>
       </div>
     </header>
@@ -107,50 +158,31 @@
           </p>
         </div>
 
-        <aside class="hero-panel" aria-label="搜索与短链">
-          <div class="search-box" :class="{ focused: searchFocused }">
-            <span class="search-icon" v-html="icon('search')"></span>
-            <input
-              ref="searchInput"
-              v-model="query"
-              type="search"
-              inputmode="search"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="搜索站点、工具或标签…"
-              aria-label="搜索站点"
-              @focus="searchFocused = true"
-              @blur="searchFocused = false"
-            >
-            <button
-              v-if="query"
-              type="button"
-              class="search-clear"
-              aria-label="清空搜索"
-              @click="clearSearch"
-            >
-              <span v-html="icon('x')"></span>
-            </button>
-            <kbd v-else class="search-kbd" title="按 / 或 ⌘K 聚焦搜索">/</kbd>
-          </div>
-
-          <div class="panel-foot" v-if="shortcutList.length">
-            <span class="panel-label">SHORTLINKS</span>
-            <div class="chips">
-              <button
-                v-for="s in shortcutList"
-                :key="s.key"
-                type="button"
-                class="chip"
-                :title="'复制短链 ' + shortUrl(s.key)"
-                @click="copyShort(s.key)"
-              >
-                <span class="chip-key">/{{ s.key }}</span>
-                <span class="chip-label">{{ s.label }}</span>
-              </button>
-            </div>
-          </div>
-        </aside>
+        <div class="search-box" :class="{ focused: searchFocused }">
+          <span class="search-icon" v-html="icon('search')"></span>
+          <input
+            ref="searchInput"
+            v-model="query"
+            type="search"
+            inputmode="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="搜索站点、工具或标签…"
+            aria-label="搜索站点"
+            @focus="searchFocused = true"
+            @blur="searchFocused = false"
+          >
+          <button
+            v-if="query"
+            type="button"
+            class="search-clear"
+            aria-label="清空搜索"
+            @click="clearSearch"
+          >
+            <span v-html="icon('x')"></span>
+          </button>
+          <kbd v-else class="search-kbd" title="按 / 或 ⌘K 聚焦搜索">/</kbd>
+        </div>
       </section>
 
       <section class="groups" aria-live="polite">

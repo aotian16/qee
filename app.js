@@ -257,6 +257,8 @@
       var query = ref("");
       var searchFocused = ref(false);
       var searchInput = ref(null);
+      var shortcutMenu = ref(null);
+      var shortcutsOpen = ref(false);
       var toast = ref("");
       var failedIcons = ref({});
       var toastTimer = null;
@@ -333,6 +335,18 @@
         if (searchInput.value) searchInput.value.focus();
       }
 
+      function toggleShortcuts() {
+        shortcutsOpen.value = !shortcutsOpen.value;
+      }
+
+      function onPointerDown(e) {
+        if (!shortcutsOpen.value) return;
+        var root = shortcutMenu.value;
+        if (root && !root.contains(e.target)) {
+          shortcutsOpen.value = false;
+        }
+      }
+
       function showToast(message) {
         toast.value = message;
         window.clearTimeout(toastTimer);
@@ -404,6 +418,10 @@
           if (searchInput.value) searchInput.value.focus();
           return;
         }
+        if (e.key === "Escape" && shortcutsOpen.value) {
+          shortcutsOpen.value = false;
+          return;
+        }
         if (e.key === "Escape") {
           if (document.activeElement === searchInput.value) {
             if (query.value) {
@@ -417,11 +435,13 @@
 
       onMounted(function () {
         window.addEventListener("keydown", onKeydown);
+        document.addEventListener("pointerdown", onPointerDown);
         clockTimer = window.setInterval(tick, 30000);
       });
 
       onBeforeUnmount(function () {
         window.removeEventListener("keydown", onKeydown);
+        document.removeEventListener("pointerdown", onPointerDown);
         window.clearInterval(clockTimer);
         window.clearTimeout(toastTimer);
       });
@@ -435,6 +455,8 @@
         query: query,
         searchFocused: searchFocused,
         searchInput: searchInput,
+        shortcutMenu: shortcutMenu,
+        shortcutsOpen: shortcutsOpen,
         toast: toast,
         time: time,
         dateLabel: dateLabel,
@@ -451,6 +473,7 @@
         hostOf: hostOf,
         shortUrl: shortUrl,
         toggleTheme: toggleTheme,
+        toggleShortcuts: toggleShortcuts,
         clearSearch: clearSearch,
         copyShort: copyShort,
       };
