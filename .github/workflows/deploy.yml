@@ -28,6 +28,8 @@ jobs:
         run: |
           mkdir -p dist
           cp -R index.html app.js data.js styles.css _headers vendor dist/
+          SHA="${GITHUB_SHA::8}"
+          sed -i -E "s#(styles\.css)\?v=[0-9A-Za-z]+#\1?v=${SHA}#g; s#(data\.js)\?v=[0-9A-Za-z]+#\1?v=${SHA}#g; s#(app\.js)\?v=[0-9A-Za-z]+#\1?v=${SHA}#g" dist/index.html
 
       - name: Deploy to Cloudflare Pages
         run: npx --yes wrangler@4 pages deploy dist --project-name=qee --branch=main
