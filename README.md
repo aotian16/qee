@@ -1,11 +1,11 @@
-# Qee · 个人导航 Demo
+# Qee · 个人导航
 
-一个「现代静态导航 + 短链」小站：Vue 3 + 原生 CSS，无构建步骤、无外部 CDN，直接当静态文件托管。
+一个「现代静态导航 + 短链」小站：Vue 3 + 原生 CSS，无构建步骤；Vue 与样式全部本地托管，只有选用的 Dashboard Icons 外链图标走 jsDelivr。
 
 ## 预览
 
 ```sh
-cd demo/qee-nav
+cd ~/dev/git/qee
 python3 serve.py          # 默认监听 0.0.0.0:8787，局域网可访问，自带短链路径回退
 # 或 `npx serve -s .`（-s 让短链路径回退到 index.html）
 # 仅本机访问：HOST=127.0.0.1 python3 serve.py
@@ -51,12 +51,22 @@ python3 serve.py          # 默认监听 0.0.0.0:8787，局域网可访问，自
 - 如果 jsDelivr 在某些网络不稳定，可以把 SVG 下载到仓库的 `icons/` 目录，然后写 `iconUrl: "/icons/gitea.svg"` 即可自托管。
 - 外部图标会放在白色圆角底板上显示，避免深色品牌图标在深色主题里看不清。
 
-## 部署到 Cloudflare Pages
+## 线上部署
 
-任选一种：
+- 线上地址：https://qee.loc.cc （`www.qee.loc.cc` 同站）
+- Cloudflare Pages 项目：`qee`
+- 自动部署：push 到 `main` 会触发 `.github/workflows/deploy.yml`，用 `wrangler pages deploy` 上传站点文件（Direct Upload 模式）
+- 需要配置的 GitHub Secrets：`CLOUDFLARE_API_TOKEN`（Account: Cloudflare Pages:Edit；Zone: qee.loc.cc 的 DNS:Edit）、`CLOUDFLARE_ACCOUNT_ID`
+- 当前部署用的 Cloudflare Token 有效期到 2027-12-18，到期前记得更新 Secret
+- 手动应急部署：
 
-1. **Direct Upload**：Cloudflare Dashboard → Workers & Pages → Create → Pages → Upload assets，把本目录所有文件拖进去即可（无构建命令、输出目录就是根目录）。
-2. **Git 集成（自动部署）**：把目录推到一个 GitHub 仓库，Pages 连接该仓库；Framework preset 选 `None`，Build command 留空，Build output directory 填 `/`。推送 `data.js` 后自动重新部署。
+```sh
+rm -rf dist && mkdir dist
+cp -R index.html app.js data.js styles.css vendor dist/
+npx wrangler pages deploy dist --project-name=qee --branch=main
+```
+
+> 这里没有用 Cloudflare Pages 的原生 Git 集成（需要额外安装 GitHub App）；改用 GitHub Actions 做 push-to-deploy，效果一样是 push 即上线。
 
 ### 短链是怎么工作的
 
@@ -69,12 +79,4 @@ Cloudflare Pages 对不存在的路径会自动回退到根目录的 `index.html
 
 ## 关于 Gitea
 
-当前 `git.qefee.com` 的 Gitea 可以作为代码仓库保存源码，但：
-
-- Cloudflare Pages 的 Git 集成不直接支持自建 Gitea（主要支持 GitHub / GitLab / Bitbucket）
-- 这台 Gitea 目前没有可用 runner，Gitea Actions 不能直接跑自动部署
-
-所以如果希望「push 即部署」，最省事的是 GitHub → Cloudflare Pages；如果坚持用 Gitea 当源，可以：
-
-- 平时把仓库放 Gitea，部署时手动执行 `wrangler pages deploy`（需 CF Token 的 Pages:Edit 权限）；或
-- Gitea 推送到 GitHub 镜像（push mirror），让 Pages 从 GitHub 自动构建。
+当前 `git.qefee.com` 的 Gitea 可以保存源码，但 Cloudflare Pages 不直接支持自建 Gitea，而且这台 Gitea 目前没有可用 runner。现在实际用的方案是 GitHub 仓库 + GitHub Actions 自动部署；如需从 Gitea 发布，可以手动执行 `wrangler pages deploy`，或把 Gitea 推送到 GitHub 镜像后再触发 Actions。
