@@ -356,6 +356,52 @@ html[data-theme="light"] .grid {
   transform: translateY(0) scale(0.96);
 }
 
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.view-btn:hover {
+  color: var(--text);
+}
+
+.view-btn.active {
+  background: var(--card-hover);
+  color: var(--text-strong);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.45);
+}
+
+.view-icon {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+
 /* ---------------- 主体 ---------------- */
 
 .shell {
@@ -692,7 +738,7 @@ html[data-theme="light"] .grid {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 178px;
+  min-height: 152px;
   padding: 18px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -755,20 +801,25 @@ html[data-theme="light"] .grid {
 
 .card-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-heading {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .card-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
   border-radius: 13px;
   background: color-mix(in srgb, var(--accent) 11%, transparent);
   color: var(--accent);
-  font-size: 21px;
+  font-size: 20px;
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
@@ -811,6 +862,7 @@ html[data-theme="light"] .group-icon--image {
 .card-arrow {
   display: grid;
   place-items: center;
+  flex: none;
   color: var(--faint);
   font-size: 18px;
   opacity: 0.55;
@@ -827,14 +879,11 @@ html[data-theme="light"] .group-icon--image {
   line-height: 1;
 }
 
-.card-body {
-  flex: 1 1 auto;
-}
-
 .card h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
   margin: 0;
   color: var(--text-strong);
   font-size: 16px;
@@ -860,9 +909,9 @@ html[data-theme="light"] .group-icon--image {
   letter-spacing: 0.02em;
 }
 
-.card p {
+.card-desc {
   display: -webkit-box;
-  margin: 7px 0 0;
+  margin: 0;
   overflow: hidden;
   color: var(--muted);
   font-size: 13px;
@@ -876,6 +925,7 @@ html[data-theme="light"] .group-icon--image {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
@@ -897,6 +947,51 @@ html[data-theme="light"] .group-icon--image {
   color: var(--muted);
   font-family: var(--mono);
   font-size: 10.5px;
+}
+
+/* ---------------- 简略卡片视图 ---------------- */
+
+html[data-view="compact"] .cards {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+html[data-view="compact"] .card {
+  min-height: 0;
+  padding: 12px;
+  gap: 0;
+  border-radius: 16px;
+}
+
+html[data-view="compact"] .card:hover {
+  transform: translateY(-2px);
+}
+
+html[data-view="compact"] .card-top {
+  gap: 10px;
+}
+
+html[data-view="compact"] .card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+html[data-view="compact"] .card-icon--image {
+  padding: 5px;
+}
+
+html[data-view="compact"] .card-arrow,
+html[data-view="compact"] .card-desc,
+html[data-view="compact"] .card-meta,
+html[data-view="compact"] .badge {
+  display: none;
+}
+
+html[data-view="compact"] .card h3 {
+  gap: 0;
+  font-size: 13.5px;
 }
 
 /* ---------------- 空状态 / 页脚 ---------------- */
@@ -1097,6 +1192,15 @@ html[data-theme="light"] .group-icon--image {
     padding: 6px 10px;
   }
 
+  .view-text {
+    display: none;
+  }
+
+  .view-btn {
+    width: 30px;
+    padding: 0;
+  }
+
   .shell {
     padding: 28px 18px 32px;
   }
@@ -1125,6 +1229,21 @@ html[data-theme="light"] .group-icon--image {
     font-size: 19px;
   }
 
+  html[data-view="compact"] .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  html[data-view="compact"] .card {
+    padding: 11px;
+  }
+
+  html[data-view="compact"] .card-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
   .group-head {
     align-items: center;
   }
@@ -1149,6 +1268,12 @@ html[data-theme="light"] .group-icon--image {
     flex-direction: column;
     align-items: flex-start;
     margin-top: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .clock {
+    display: none;
   }
 }
 

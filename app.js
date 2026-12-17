@@ -71,6 +71,7 @@
   var ICONS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    list: '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     "arrow-up-right": '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
@@ -188,6 +189,18 @@
     } catch (e) {}
   }
 
+  // ---------- 卡片视图 ----------
+  function readViewMode() {
+    return document.documentElement.dataset.view === "compact" ? "compact" : "full";
+  }
+
+  function applyViewMode(mode) {
+    document.documentElement.dataset.view = mode;
+    try {
+      localStorage.setItem("qee-nav-view", mode);
+    } catch (e) {}
+  }
+
   // ---------- 时间 / 问候语 ----------
   var tz = site.timezone || "Asia/Shanghai";
   var timeFmt = new Intl.DateTimeFormat("zh-CN", {
@@ -240,6 +253,7 @@
   var app = createApp({
     setup: function () {
       var theme = ref(readTheme());
+      var viewMode = ref(readViewMode());
       var query = ref("");
       var searchFocused = ref(false);
       var searchInput = ref(null);
@@ -307,6 +321,11 @@
       function toggleTheme() {
         theme.value = theme.value === "dark" ? "light" : "dark";
         applyTheme(theme.value);
+      }
+
+      function setViewMode(mode) {
+        viewMode.value = mode === "compact" ? "compact" : "full";
+        applyViewMode(viewMode.value);
       }
 
       function clearSearch() {
@@ -411,6 +430,8 @@
         site: site,
         groups: groups,
         theme: theme,
+        viewMode: viewMode,
+        setViewMode: setViewMode,
         query: query,
         searchFocused: searchFocused,
         searchInput: searchInput,

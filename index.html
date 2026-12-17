@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-view="full">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
           t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
         document.documentElement.dataset.theme = t;
+        var v = localStorage.getItem("qee-nav-view");
+        document.documentElement.dataset.view = v === "compact" ? "compact" : "full";
       } catch (e) {}
     })();
   </script>
@@ -46,6 +48,32 @@
             <span class="clock-date">{{ dateLabel }}</span>
             <span class="clock-time">{{ time }}</span>
           </span>
+          <div class="view-toggle" role="group" aria-label="卡片显示方式">
+            <button
+              class="view-btn"
+              :class="{ active: viewMode === 'full' }"
+              type="button"
+              :aria-pressed="viewMode === 'full'"
+              aria-label="完整卡片"
+              title="完整卡片"
+              @click="setViewMode('full')"
+            >
+              <span class="view-icon" v-html="icon('layout')"></span>
+              <span class="view-text">完整</span>
+            </button>
+            <button
+              class="view-btn"
+              :class="{ active: viewMode === 'compact' }"
+              type="button"
+              :aria-pressed="viewMode === 'compact'"
+              aria-label="简略卡片"
+              title="简略卡片"
+              @click="setViewMode('compact')"
+            >
+              <span class="view-icon" v-html="icon('list')"></span>
+              <span class="view-text">简略</span>
+            </button>
+          </div>
           <button
             class="icon-btn"
             type="button"
@@ -168,15 +196,15 @@
                   >
                   <span v-else v-html="iconInfo(item).html"></span>
                 </span>
+                <div class="card-heading">
+                  <h3>
+                    <span class="card-title">{{ item.title }}</span>
+                    <span v-if="item.badge" class="badge">{{ item.badge }}</span>
+                  </h3>
+                </div>
                 <span class="card-arrow" v-html="icon('arrow-up-right')"></span>
               </div>
-              <div class="card-body">
-                <h3>
-                  <span class="card-title">{{ item.title }}</span>
-                  <span v-if="item.badge" class="badge">{{ item.badge }}</span>
-                </h3>
-                <p v-if="item.desc">{{ item.desc }}</p>
-              </div>
+              <p class="card-desc" v-if="item.desc">{{ item.desc }}</p>
               <div class="card-meta">
                 <span class="host" :title="item.url">{{ hostOf(item.url) }}</span>
                 <span
