@@ -14,14 +14,14 @@
 //              3) Dashboard Icons 简写：di:gitea、di:nextcloud
 //              4) 图片 URL，或 https://dashboardicons.com/icons/<name>
 //    iconUrl 单独的图片字段（优先级高于 icon），也可以写 di:<name>
-//    short   短链 key：go.qee.loc.cc/<key> 自动跳转到 url
+//    short   短链 key：qee.loc.cc/<key> 自动跳转到 url
 //    badge   卡片标题旁的小标签，比如 "内网"、"需登录"
 // ============================================================
 window.SITE_DATA = {
   site: {
     name: "Qee",
     domain: "qee.loc.cc",
-    shortDomain: "go.qee.loc.cc",
+    shortDomain: "qee.loc.cc",
     eyebrow: "PERSONAL HUB",
     avatar: "Q",
     tagline: "常用服务、零碎工具，还有一点日常。都收在这里。",

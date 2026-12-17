@@ -37,7 +37,7 @@ python3 serve.py          # 默认监听 0.0.0.0:8787，局域网可访问，自
     - 图片 URL：`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg`
     - Dashboard Icons 页面地址：`https://dashboardicons.com/icons/gitea`
   - `iconUrl` 单独的图片字段，优先级高于 `icon`，同样支持 `di:<name>` 或 URL；加载失败会自动回退到 `icon` 的内置图标
-  - `short` 短链 key：`https://go.qee.loc.cc/<key>` 会自动跳转到 `url`
+  - `short` 短链 key：`https://qee.loc.cc/<key>` 会自动跳转到 `url`
   - `badge` 卡片上的小标签（如 `内网`、`需登录`）
 - `extraShortLinks`：不在导航卡片上展示、但需要短链跳转的地址
 
@@ -62,7 +62,7 @@ python3 serve.py          # 默认监听 0.0.0.0:8787，局域网可访问，自
 
 Cloudflare Pages 对不存在的路径会自动回退到根目录的 `index.html`（SPA fallback）。页面里的 `app.js` 启动时读取 `location.pathname`，如果命中 `data.js` 里的短链就 `location.replace(url)`。因此：
 
-- `go.qee.loc.cc/git` → 跳转到 Gitea（页面加载后由 JS 执行的客户端跳转）
+- `qee.loc.cc/git` → 跳转到 Gitea（页面加载后由 JS 执行的客户端跳转）
 - 不需要写 `_redirects`，新增/修改短链只改 `data.js`
 - 如果以后换到没有 SPA fallback 的静态托管（或自己用 nginx），需要把未知路径 rewrite 到 `/index.html`
 - 如果之后想要真正的 HTTP 301/302（而不是客户端跳转），可以再改用 `_redirects` 或 Cloudflare Worker

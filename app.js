@@ -10,7 +10,7 @@
     {
       name: "Qee",
       domain: "qee.loc.cc",
-      shortDomain: "go.qee.loc.cc",
+      shortDomain: "qee.loc.cc",
       eyebrow: "PERSONAL HUB",
       avatar: "Q",
       tagline: "",
