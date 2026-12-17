@@ -56,13 +56,6 @@ window.SITE_DATA = {
           short: "n8n",
         },
         {
-          title: "青龙面板",
-          desc: "脚本、签到与定时任务管理",
-          url: "https://qinglong.qefee.com",
-          icon: "di:qinglong",
-          short: "ql",
-        },
-        {
           title: "博客",
           desc: "技术笔记与一些日常记录",
           url: "https://blog.qefee.com",
