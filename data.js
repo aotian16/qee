@@ -59,7 +59,7 @@ window.SITE_DATA = {
                 title: "知乎",
                 desc: "知乎",
                 url: "https://www.zhihu.com/",
-                icon: "https://cdn.simpleicons.org/zhihu/0084FF",
+                icon: "si:zhihu/0084FF",
                 short: "",
             },
             {

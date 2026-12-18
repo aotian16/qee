@@ -120,9 +120,10 @@
     return wrapIcon(ICONS.link);
   }
 
-  // ---------- 外部图标（Dashboard Icons） ----------
+  // ---------- 外部图标（Dashboard Icons / Simple Icons） ----------
   // 支持：
   //   icon: "di:gitea" / "dashboard:gitea"          → Dashboard Icons 简写
+  //   icon: "si:zhihu" / "si:zhihu/0084FF"          → Simple Icons 简写（斜杠后可选颜色）
   //   icon: "https://dashboardicons.com/icons/gitea" → 页面地址自动转 CDN
   //   icon / iconUrl: "https://.../gitea.svg"        → 任意图片 URL（或 /icons/xxx.svg）
   function dashboardIconUrl(name) {
@@ -144,6 +145,21 @@
     );
   }
 
+  function simpleIconsUrl(spec) {
+    var raw = String(spec == null ? "" : spec).trim().replace(/^\/+|\/+$/g, "");
+    if (!raw) return "";
+    var parts = raw.split("/");
+    var name = parts.shift().trim().toLowerCase();
+    var color = (parts.shift() || "").trim();
+    if (!/^[a-z0-9][a-z0-9._-]*$/.test(name)) return "";
+    if (parts.length || (color && !/^[0-9a-zA-Z]{3,8}$/.test(color))) return "";
+    return (
+      "https://cdn.simpleicons.org/" +
+      encodeURIComponent(name) +
+      (color ? "/" + encodeURIComponent(color) : "")
+    );
+  }
+
   function resolveIconSource(value) {
     if (value == null) return "";
     var v = String(value).trim();
@@ -151,6 +167,7 @@
     var lower = v.toLowerCase();
     if (lower.indexOf("di:") === 0) return dashboardIconUrl(v.slice(3));
     if (lower.indexOf("dashboard:") === 0) return dashboardIconUrl(v.slice(10));
+    if (lower.indexOf("si:") === 0) return simpleIconsUrl(v.slice(3));
     var page = v.match(
       /^https?:\/\/(?:www\.)?dashboardicons\.com\/icons\/([^/?#]+)\/?/i
     );

@@ -58,6 +58,10 @@ window.SITE_DATA = {
   - `icon: "di:gitea"` → `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg`
   - `icon: "https://dashboardicons.com/icons/gitea"` 或直接 CDN URL
   - `iconUrl` 字段同样支持上述形式
+- Simple Icons 支持：
+  - `icon: "si:zhihu"` → `https://cdn.simpleicons.org/zhihu`（不加颜色时用 Simple Icons 的默认品牌色）
+  - `icon: "si:zhihu/0084FF"` → 指定颜色；颜色写斜杠后，允许 3–8 位字母数字（hex / `black` / `white` 等）
+  - Dashboard Icons 没收的品牌（如 `zhihu`，仓库里没有该 SVG）用 `si:` 或直接 URL
 - 外部图片加载失败会回退到 `icon` 的内置图标；外部图标显示在白色圆角底板上。
 - `icon` 字段的 Dashboard Icons 命名用 kebab-case，如 `calibre-web`、`synology-dsm`。
 - 如果 jsDelivr 被网络阻断，可把 SVG 放到仓库 `icons/`，写 `iconUrl: "/icons/xxx.svg"` 自托管。
