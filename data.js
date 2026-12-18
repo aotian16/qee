@@ -37,6 +37,20 @@ window.SITE_DATA = {
 
   groups: [
     {
+        title: "常用网站",
+        description: "常用网站",
+        icon: "terminal",
+        items: [
+            {
+                title: "bilibili",
+                desc: "bilibili",
+                url: "https://www.bilibili.com/",
+                icon: "di:bilibili",
+                short: "",
+            },
+        ],
+    },
+    {
       title: "开发与自动化",
       description: "写代码、跑任务的地方",
       icon: "terminal",

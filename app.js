@@ -221,16 +221,6 @@
     hourCycle: "h23",
   });
 
-  function greetingFor(hour) {
-    if (hour < 5) return "夜深了";
-    if (hour < 9) return "早上好";
-    if (hour < 12) return "上午好";
-    if (hour < 14) return "中午好";
-    if (hour < 18) return "下午好";
-    if (hour < 23) return "晚上好";
-    return "夜深了";
-  }
-
   function shortUrl(key) {
     var host = String(site.shortDomain || site.domain || location.hostname).replace(/^https?:\/\//, "").replace(/\/+$/, "");
     return "https://" + host + "/" + String(key).replace(/^\/+/, "");
@@ -266,13 +256,11 @@
 
       var time = ref("");
       var dateLabel = ref("");
-      var greeting = ref(greetingFor(new Date().getHours()));
 
       function tick() {
         var now = new Date();
         time.value = timeFmt.format(now);
         dateLabel.value = dateFmt.format(now);
-        greeting.value = greetingFor(parseInt(hourFmt.format(now), 10));
       }
       tick();
 
@@ -460,7 +448,6 @@
         toast: toast,
         time: time,
         dateLabel: dateLabel,
-        greeting: greeting,
         totalSites: totalSites,
         groupCount: groupCount,
         shortCount: shortCount,
