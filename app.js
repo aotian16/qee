@@ -264,18 +264,6 @@
       }
       tick();
 
-      var totalSites = computed(function () {
-        return groups.reduce(function (n, g) {
-          return n + ((g.items && g.items.length) || 0);
-        }, 0);
-      });
-      var groupCount = computed(function () {
-        return groups.length;
-      });
-      var shortCount = computed(function () {
-        return shortcutList.length;
-      });
-
       var filteredGroups = computed(function () {
         var q = query.value.trim().toLowerCase();
         return groups
@@ -448,9 +436,6 @@
         toast: toast,
         time: time,
         dateLabel: dateLabel,
-        totalSites: totalSites,
-        groupCount: groupCount,
-        shortCount: shortCount,
         shortcutList: shortcutList,
         filteredGroups: filteredGroups,
         routeNotFound: routeNotFound,

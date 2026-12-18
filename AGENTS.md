@@ -77,10 +77,10 @@ window.SITE_DATA = {
 - 显示模式：`qee-nav-view`（`full` 默认 / `compact`），由 `html[data-view]` 控制：
   - 完整：标题在 icon 右侧，保留描述/域名/短链/badge/箭头；桌面 `auto-fill minmax(244px, 1fr)`，1440px 下 5 列
   - 简略：仅 icon + 标题，隐藏描述、域名、短链、badge、箭头；桌面 `minmax(150px,1fr)`，手机 2 列
-- 搜索：顶栏下方 hero 区输入框；`/` 或 `⌘K` 聚焦，`Esc` 清空/失焦；支持标题、描述、URL、short、badge、tag、图标名及分组标题匹配。
+- 搜索：顶栏内输入框（`brand` 与操作区之间）；`/` 或 `⌘K` 聚焦，`Esc` 清空/失焦；支持标题、描述、URL、short、badge、tag、图标名及分组标题匹配。
 - 短链弹层：顶栏右上角「短链 N」按钮打开；点击 chip 复制短链；点外部、`Esc`、× 关闭。
-- 标题字号：桌面最大 44px（不再 58px），手机最大 34px；修改请保持 `clamp()` 响应式。
-- 内容区无最大宽度限制，顶栏和 `.shell` 都是全宽 + `clamp(20px, 3vw, 44px)` 左右边距；hero 为单列，搜索框宽 `min(560px, 100%)`。
+- 无 hero 区（greeting、标题、标语、统计都已移除）；内容区无最大宽度限制，顶栏和 `.shell` 都是全宽 + `clamp(20px, 3vw, 44px)` 左右边距。
+- 顶栏布局：桌面单行（68px），搜索框 `flex: 1 1 320px`、`max-width: 520px`；≤1024px 隐藏日期只留时间；≤860px 折成两行（第一行 brand + 操作，第二行搜索占满整行），手机 ≤640px 顶栏约 106px 高，短链弹层固定在其下方。
 
 ## 本地预览
 

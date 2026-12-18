@@ -42,6 +42,31 @@
             <span class="brand-domain">{{ site.domain }}</span>
           </span>
         </a>
+        <div class="search-box" :class="{ focused: searchFocused }">
+          <span class="search-icon" v-html="icon('search')"></span>
+          <input
+            ref="searchInput"
+            v-model="query"
+            type="search"
+            inputmode="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="搜索站点、工具或标签…"
+            aria-label="搜索站点"
+            @focus="searchFocused = true"
+            @blur="searchFocused = false"
+          >
+          <button
+            v-if="query"
+            type="button"
+            class="search-clear"
+            aria-label="清空搜索"
+            @click="clearSearch"
+          >
+            <span v-html="icon('x')"></span>
+          </button>
+          <kbd v-else class="search-kbd" title="按 / 或 ⌘K 聚焦搜索">/</kbd>
+        </div>
         <div class="topbar-actions">
           <span class="clock" :title="dateLabel + ' ' + time">
             <span class="clock-dot" aria-hidden="true"></span>
@@ -139,51 +164,6 @@
     </header>
 
     <main class="shell" v-if="!routeNotFound">
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="pulse" aria-hidden="true"></span>
-            <span>{{ site.eyebrow }}</span>
-            <span class="eyebrow-sep">/</span>
-            <span>{{ site.domain }}</span>
-          </p>
-          <p class="lede">{{ site.tagline }}</p>
-          <p class="hero-meta">
-            <span><strong>{{ totalSites }}</strong> 个入口</span>
-            <span class="dot-sep" aria-hidden="true"></span>
-            <span><strong>{{ groupCount }}</strong> 个分组</span>
-            <span class="dot-sep" aria-hidden="true"></span>
-            <span><strong>{{ shortCount }}</strong> 条短链</span>
-          </p>
-        </div>
-
-        <div class="search-box" :class="{ focused: searchFocused }">
-          <span class="search-icon" v-html="icon('search')"></span>
-          <input
-            ref="searchInput"
-            v-model="query"
-            type="search"
-            inputmode="search"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="搜索站点、工具或标签…"
-            aria-label="搜索站点"
-            @focus="searchFocused = true"
-            @blur="searchFocused = false"
-          >
-          <button
-            v-if="query"
-            type="button"
-            class="search-clear"
-            aria-label="清空搜索"
-            @click="clearSearch"
-          >
-            <span v-html="icon('x')"></span>
-          </button>
-          <kbd v-else class="search-kbd" title="按 / 或 ⌘K 聚焦搜索">/</kbd>
-        </div>
-      </section>
-
       <section class="groups" aria-live="polite">
         <article class="group" v-for="group in filteredGroups" :key="group.title">
           <header class="group-head">
